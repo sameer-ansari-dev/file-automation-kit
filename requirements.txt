@@ -1,0 +1,10 @@
+pandas>=2.0
+openpyxl
+fpdf2
+PyPDF2
+pytest
+Flask>=2.3.0
+Pillow>=10.0.0
+Werkzeug>=3.0.0
+click>=8.1.0
+gunicorn>=22.0.0

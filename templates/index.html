@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Easy Image Resizer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 20px;
+    }
+    .box {
+      max-width: 760px;
+      margin: 30px auto;
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+    h1 {
+      color: #1a73e8;
+      margin: 0 0 8px 0;
+      font-size: 28px;
+    }
+    .sub {
+      color: #555;
+      font-size: 17px;
+      margin-bottom: 25px;
+    }
+    .upload {
+      border: 4px dashed #1a73e8;
+      border-radius: 16px;
+      padding: 45px;
+      margin: 25px 0;
+      background: #f8fbff;
+      font-size: 19px;
+      cursor: pointer;
+      position: relative;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    .upload:hover {
+      background: #e8f4fd;
+    }
+    .upload.dragover {
+      background: #d0e8ff;
+      border-color: #0d47a1;
+    }
+    .upload.shake {
+      animation: shake 0.5s;
+    }
+    .sizes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin: 25px 0;
+    }
+    .btn-size {
+      padding: 14px 20px;
+      background: #e3f2fd;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      min-width: 110px;
+      transition: all 0.2s ease;
+    }
+    .btn-size:hover {
+      background: #bbdefb;
+      transform: scale(1.05);
+    }
+    .inputs {
+      margin: 20px 0;
+    }
+    label {
+      font-weight: bold;
+      margin: 0 15px;
+      font-size: 18px;
+    }
+    input[type=number] {
+      padding: 12px;
+      width: 120px;
+      font-size: 18px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      text-align: center;
+    }
+    button {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      padding: 18px 40px;
+      font-size: 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4);
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: #0d47a1;
+      transform: translateY(-2px);
+    }
+    button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .help {
+      color: #1a73e8;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 15px;
+      display: inline-block;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 999;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 90%;
+      position: relative;
+    }
+    .close {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 40px;
+      cursor: pointer;
+      color: #aaa;
+    }
+    .close:hover {
+      color: black;
+    }
+    .modal img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin: 15px 0;
+    }
+    /* Hide real file input */
+    input[type="file"] {
+      display: none;
+    }
+    /* Preview image style */
+    .preview-container {
+      position: relative;
+      display: inline-block;
+      margin-top: 20px;
+    }
+    #preview {
+      max-width: 320px;
+      max-height: 320px;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      display: none;
+    }
+    .cancel-btn {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: #ff4444;
+      color: white;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      border: 2px solid white;
+      transition: all 0.2s ease;
+    }
+    .cancel-btn:hover {
+      background: #cc0000;
+      transform: scale(1.1);
+    }
+    .success-message {
+      color: #0f9d58;
+      font-weight: bold;
+      margin-top: 10px;
+      display: none;
+    }
+    .upload-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .error-message {
+      color: #d93025;
+      font-weight: bold;
+      margin-top: 10px;
+      display: none;
+      background: #fce8e6;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #f28b82;
+      animation: fadeIn 0.3s ease;
+    }
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #d93025;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: none;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+    .loading {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      z-index: 1001;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .spinner {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #1a73e8;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Easy Image Resizer</h1>
+    <p class="sub">Upload → Pick size → Download instantly</p>
+    
+    <!-- Toast notification -->
+    <div class="toast" id="toast">Please upload an image first!</div>
+    
+    <!-- Loading overlay -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Processing your image...</p>
+    </div>
+    
+    <form method="post" action="/upload" enctype="multipart/form-data" id="resizeForm">
+      <div class="upload" id="dropArea">
+        <div class="upload-content" id="uploadContent">
+          <p>Drop image here or <strong>click to choose</strong></p>
+          <input type="file" id="fileInput" name="file" accept="image/*">
+        </div>
+        <div class="preview-container">
+          <img id="preview" alt="Preview">
+          <div class="cancel-btn" id="cancelBtn" style="display: none;">×</div>
+        </div>
+        <div class="success-message" id="successMessage">✓ Uploaded successfully!</div>
+      </div>
+      <div class="error-message" id="errorMessage">Please upload an image first!</div>
+      
+      <p style="margin:20px 0 10px; font-weight:bold;">Quick sizes (click one):</p>
+      <div class="sizes">
+        <div class="btn-size" onclick="setWidth(1080)">Instagram → 1080</div>
+        <div class="btn-size" onclick="setWidth(800)">WhatsApp → 800</div>
+        <div class="btn-size" onclick="setWidth(1200)">Website → 1200</div>
+        <div class="btn-size" onclick="setWidth(500)">Small → 500</div>
+      </div>
+      <div class="inputs">
+        <label>Width: <input type="number" name="width" id="width" value="1200" min="100"></label>
+        <label>Height: <input type="number" name="height" id="height" placeholder="auto"></label>
+      </div>
+      <button type="submit" id="submitBtn">Resize & Download</button>
+    </form>
+    
+    <div class="help" onclick="document.getElementById('modal').style.display='flex'">
+      How to choose width & height?
+    </div>
+  </div>
+  
+  <!-- Modal -->
+  <div id="modal" class="modal" onclick="this.style.display='none'">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="close" onclick="document.getElementById('modal').style.display='none'">×</span>
+      <h2>How to Choose Width & Height</h2>
+      <img src="/static/width-height-guide.png" alt="How to choose width and height" class="modal-img">
+      <p><strong>Width</strong> = left ←→ right</p>
+      <p><strong>Height</strong> = top ↓ bottom</p>
+      <p style="font-weight:bold; color:#1a73e8;">
+        Just click one of the blue buttons above → perfect size automatically!
+      </p>
+      <p>Leave Height empty = keeps original shape (recommended)</p>
+    </div>
+  </div>
+
+  <script>
+    // Make the upload box clickable
+    const drop = document.getElementById('dropArea');
+    const fileInput = document.getElementById('fileInput');
+    const previewImage = document.getElementById('preview');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const successMessage = document.getElementById('successMessage');
+    const uploadContent = document.getElementById('uploadContent');
+    const errorMessage = document.getElementById('errorMessage');
+    const submitBtn = document.getElementById('submitBtn');
+    const toast = document.getElementById('toast');
+    const loading = document.getElementById('loading');
+    const resizeForm = document.getElementById('resizeForm');
+    
+    // Track if an image is uploaded
+    let imageUploaded = false;
+
+    drop.addEventListener('click', (e) => {
+      // Only trigger file input if clicking on the upload area itself, not the preview
+      if (e.target === drop || e.target === uploadContent || uploadContent.contains(e.target)) {
+        fileInput.click();
+      }
+    });
+
+    // Drag & drop support
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e =>
+      drop.addEventListener(e, ev => { ev.preventDefault(); ev.stopPropagation(); })
+    );
+    ['dragenter', 'dragover'].forEach(e => 
+      drop.addEventListener(e, () => drop.classList.add('dragover'))
+    );
+    ['dragleave', 'drop'].forEach(e => 
+      drop.addEventListener(e, () => drop.classList.remove('dragover'))
+    );
+    drop.addEventListener('drop', e => {
+      if (e.dataTransfer.files.length) fileInput.files = e.dataTransfer.files;
+      showPreview(fileInput.files[0]);
+    });
+
+    // Image preview function
+    function showPreview(file) {
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          previewImage.src = e.target.result;
+          previewImage.style.display = 'block';
+          cancelBtn.style.display = 'flex';
+          successMessage.style.display = 'block';
+          uploadContent.style.display = 'none';
+          errorMessage.style.display = 'none';
+          imageUploaded = true;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        hidePreview();
+      }
+    }
+
+    fileInput.addEventListener('change', function() {
+      if (fileInput.files && fileInput.files[0]) {
+        showPreview(fileInput.files[0]);
+      } else {
+        hidePreview();
+      }
+    });
+
+    // Cancel button functionality
+    cancelBtn.addEventListener('click', function(e) {
+      e.stopPropagation(); // Prevent triggering the file input
+      hidePreview();
+    });
+
+    function hidePreview() {
+      previewImage.style.display = 'none';
+      cancelBtn.style.display = 'none';
+      successMessage.style.display = 'none';
+      uploadContent.style.display = 'flex';
+      fileInput.value = '';
+      imageUploaded = false;
+    }
+
+    // Form submission validation
+    resizeForm.addEventListener('submit', function(e) {
+      if (!imageUploaded) {
+        e.preventDefault();
+        
+        // Show error message
+        errorMessage.style.display = 'block';
+        
+        // Show toast notification
+        toast.style.display = 'block';
+        setTimeout(() => {
+          toast.style.display = 'none';
+        }, 3000);
+        
+        // Add shake animation to the upload area
+        drop.classList.add('shake');
+        setTimeout(() => {
+          drop.classList.remove('shake');
+        }, 500);
+        
+        return false;
+      } else {
+        // Show loading indicator when form is valid and submitting
+        loading.style.display = 'flex';
+      }
+    });
+
+    // Quick size buttons
+    function setWidth(w) {
+      document.getElementById('width').value = w;
+      document.getElementById('height').value = '';
+    }
+  </script>
+</body>
+</html>
