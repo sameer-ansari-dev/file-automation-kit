@@ -5,8 +5,8 @@
 
 A beautiful, blazing-fast desktop tool to resize images in one click — **your files never leave your computer**.
 
-<img src="https://github.com/file-automation-kit\static\images\Resized_1.jpg" alt="Drag & drop interface" width="700"/>
-<img src="https://github.com/file-automation-kit\static\images\Resized_2.jpg" alt="Success screen with preview" width="700"/>
+<img src="https://github.com/sameer-ansari-dev/file-automation-kit/blob/main/static/images/Resized_1.jpg" alt="Drag & drop interface" width="700"/>
+<img src="https://github.com/sameer-ansari-dev/file-automation-kit/blob/main/static/images/Resized_2.jpg" alt="Success screen with preview" width="700"/>
 
 ### Why People Love It
 - Drag & drop or click to choose image  
