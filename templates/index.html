@@ -3,184 +3,211 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Easy Image Resizer</title>
-  <link rel="icon" href="/static/favicon_io/favicon.ico" type="image/x-icon">
+  <title>Easy Image Resizer — Fast & Offline</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon_io/favicon.ico') }}" type="image/x-icon">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicon_io/apple-touch-icon.png') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon_io/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon_io/favicon-16x16.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='favicon_io/site.webmanifest') }}">
   <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f0f2f5;
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      --card-bg: #ffffff;
+      --card-border: rgba(226, 232, 240, 0.8);
+      --card-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.08), 0 10px 20px -5px rgba(15, 23, 42, 0.04);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 20px;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    .box {
-      max-width: 760px;
-      margin: 30px auto;
-      background: white;
-      padding: 40px;
-      border-radius: 20px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
-      text-align: center;
-    }
-    h1 {
-      color: #1a73e8;
-      margin: 0 0 8px 0;
-      font-size: 28px;
-    }
-    .sub {
-      color: #555;
-      font-size: 17px;
-      margin-bottom: 25px;
-    }
-    .upload {
-      border: 4px dashed #1a73e8;
-      border-radius: 16px;
-      padding: 45px;
-      margin: 25px 0;
-      background: #f8fbff;
-      font-size: 19px;
-      cursor: pointer;
-      position: relative;
-      min-height: 200px;
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      transition: all 0.3s ease;
+      padding: clamp(16px, 4vw, 40px) clamp(12px, 3vw, 24px);
+      line-height: 1.5;
+      overflow-x: hidden;
     }
-    .upload:hover {
-      background: #e8f4fd;
+
+    .badge-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 16px;
+      animation: fadeInDown 0.6s var(--ease-smooth);
     }
-    .upload.dragover {
-      background: #d0e8ff;
-      border-color: #0d47a1;
+
+    .badge-bar .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+      animation: pulseDot 2s infinite;
     }
-    .upload.shake {
-      animation: shake 0.5s;
-    }
-    .sizes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      margin: 25px 0;
-    }
-    .btn-size {
-      padding: 14px 20px;
-      background: #e3f2fd;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 16px;
-      min-width: 110px;
-      transition: all 0.2s ease;
-    }
-    .btn-size:hover {
-      background: #bbdefb;
-      transform: scale(1.05);
-    }
-    .inputs {
-      margin: 20px 0;
-    }
-    label {
-      font-weight: bold;
-      margin: 0 15px;
-      font-size: 18px;
-    }
-    input[type=number] {
-      padding: 12px;
-      width: 120px;
-      font-size: 18px;
-      border: 2px solid #ddd;
-      border-radius: 10px;
-      text-align: center;
-    }
-    button {
-      background: #1a73e8;
-      color: white;
-      border: none;
-      padding: 18px 40px;
-      font-size: 20px;
-      border-radius: 12px;
-      cursor: pointer;
-      margin-top: 10px;
-      box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4);
-      transition: all 0.2s ease;
-    }
-    button:hover {
-      background: #0d47a1;
-      transform: translateY(-2px);
-    }
-    button:disabled {
-      background: #cccccc;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-    .help {
-      color: #1a73e8;
-      text-decoration: underline;
-      cursor: pointer;
-      font-size: 16px;
-      margin-top: 15px;
-      display: inline-block;
-    }
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 999;
-      left: 0;
-      top: 0;
+
+    .box {
       width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.7);
+      max-width: 680px;
+      background: var(--card-bg);
+      padding: clamp(24px, 5vw, 44px);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--card-border);
+      text-align: center;
+      position: relative;
+      animation: cardEntrance 0.7s var(--ease-smooth);
+      backdrop-filter: blur(12px);
+    }
+
+    h1 {
+      color: var(--text-main);
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub {
+      color: var(--text-muted);
+      font-size: clamp(14px, 3.5vw, 16px);
+      margin-bottom: 24px;
+    }
+
+    .upload-zone {
+      border: 2.5px dashed #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: clamp(28px, 6vw, 48px) 20px;
+      margin: 20px 0;
+      background: #fafbfc;
+      cursor: pointer;
+      position: relative;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
+      transition: all 0.3s var(--ease-smooth);
+      overflow: hidden;
     }
-    .modal-content {
-      background: white;
-      padding: 30px;
-      border-radius: 20px;
-      max-width: 90%;
+
+    .upload-zone:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px -6px rgba(37, 99, 235, 0.12);
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--primary);
+      background: #dbeafe;
+      transform: scale(1.02);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+    }
+
+    .upload-zone.shake {
+      animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .upload-icon {
+      width: 52px;
+      height: 52px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      transition: transform 0.3s var(--ease-bounce);
+    }
+
+    .upload-zone:hover .upload-icon {
+      transform: scale(1.1) translateY(-3px);
+    }
+
+    .upload-content p {
+      font-size: clamp(15px, 3.5vw, 17px);
+      color: var(--text-muted);
+    }
+
+    .upload-content strong {
+      color: var(--primary);
+    }
+
+    .upload-content .sub-text {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    .preview-wrapper {
+      display: none;
+      width: 100%;
       position: relative;
+      flex-direction: column;
+      align-items: center;
+      animation: zoomIn 0.35s var(--ease-smooth);
     }
-    .close {
-      position: absolute;
-      top: 10px;
-      right: 20px;
-      font-size: 40px;
-      cursor: pointer;
-      color: #aaa;
-    }
-    .close:hover {
-      color: black;
-    }
-    .modal img {
+
+    .preview-box {
+      position: relative;
       max-width: 100%;
-      border-radius: 12px;
-      margin: 15px 0;
-    }
-    /* Hide real file input */
-    input[type="file"] {
-      display: none;
-    }
-    /* Preview image style */
-    .preview-container {
-      position: relative;
       display: inline-block;
-      margin-top: 20px;
     }
-    #preview {
-      max-width: 320px;
-      max-height: 320px;
-      border-radius: 12px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-      display: none;
+
+    #previewImg {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      object-fit: contain;
     }
+
     .cancel-btn {
       position: absolute;
       top: -10px;
       right: -10px;
-      background: #ff4444;
+      background: var(--danger);
       color: white;
       border-radius: 50%;
       width: 30px;
@@ -190,268 +217,880 @@
       align-items: center;
       cursor: pointer;
       font-weight: bold;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      font-size: 16px;
+      box-shadow: 0 3px 8px rgba(239, 68, 68, 0.35);
       border: 2px solid white;
-      transition: all 0.2s ease;
+      transition: all 0.2s var(--ease-bounce);
     }
+
     .cancel-btn:hover {
-      background: #cc0000;
-      transform: scale(1.1);
+      background: #dc2626;
+      transform: scale(1.15) rotate(90deg);
     }
-    .success-message {
-      color: #0f9d58;
-      font-weight: bold;
+
+    .file-meta {
       margin-top: 10px;
-      display: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      gap: 10px;
     }
-    .upload-content {
+
+    .preset-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 22px 0 10px;
+    }
+
+    .sizes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .btn-size {
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-main);
+      transition: all 0.2s var(--ease-smooth);
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 2px;
     }
-    .error-message {
-      color: #d93025;
-      font-weight: bold;
-      margin-top: 10px;
-      display: none;
-      background: #fce8e6;
-      padding: 10px 15px;
-      border-radius: 8px;
-      border: 1px solid #f28b82;
-      animation: fadeIn 0.3s ease;
+
+    .btn-size span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
     }
-    .toast {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: #d93025;
-      color: white;
-      padding: 15px 25px;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      display: none;
-      z-index: 1000;
-      animation: slideIn 0.3s ease;
+
+    .btn-size:hover {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      transform: translateY(-2px);
     }
-    .loading {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
+
+    .btn-size.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 24px;
+    }
+
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .input-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input-field input {
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      text-align: center;
       width: 100%;
-      height: 100%;
-      background: rgba(255, 255, 255, 0.8);
-      z-index: 1001;
+      background: white;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    .aspect-icon {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 18px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      color: white;
+      border: none;
+      padding: 16px 28px;
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      box-shadow: 0 6px 20px -2px rgba(37, 99, 235, 0.35);
+      transition: all 0.25s var(--ease-smooth);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -3px rgba(37, 99, 235, 0.45);
+    }
+
+    .btn-submit:active {
+      transform: translateY(1px);
+    }
+
+    .help-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 18px;
+      display: inline-block;
+      transition: color 0.2s;
+    }
+
+    .help-link:hover {
+      color: var(--primary-hover);
+      text-decoration: underline;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(8px);
       justify-content: center;
       align-items: center;
-      flex-direction: column;
+      padding: 20px;
+      animation: fadeIn 0.25s ease;
     }
-    .spinner {
-      border: 5px solid #f3f3f3;
-      border-top: 5px solid #1a73e8;
+
+    .modal-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 5vw, 32px);
+      max-width: 540px;
+      width: 100%;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      animation: scaleUp 0.3s var(--ease-bounce);
+      text-align: left;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      font-size: 24px;
+      line-height: 1;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      width: 50px;
-      height: 50px;
-      animation: spin 1s linear infinite;
-      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
     }
-    
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-      20%, 40%, 60%, 80% { transform: translateX(5px); }
+
+    .modal-close:hover {
+      background: #f1f5f9;
+      color: var(--text-main);
     }
-    
+
+    .modal-card h2 {
+      font-size: 20px;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .modal-img {
+      width: 100%;
+      border-radius: var(--radius-md);
+      margin: 12px 0 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .modal-card p {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      opacity: 0;
+      transition: all 0.35s var(--ease-smooth);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       ANIME RESIZING CHARACTER & OVERLAY
+       ========================================================================== */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 1001;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.25s ease;
+      padding: 24px;
+    }
+
+    .anime-mascot-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .floating-chibi {
+      animation: chibiFloat 2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 10px 15px rgba(99, 102, 241, 0.2));
+    }
+
+    .chibi-shadow {
+      width: 70px;
+      height: 12px;
+      background: rgba(99, 102, 241, 0.2);
+      border-radius: 50%;
+      margin-top: -6px;
+      animation: shadowPulse 2s ease-in-out infinite alternate;
+    }
+
+    .ear-left {
+      transform-origin: 48px 48px;
+      animation: earTwitchLeft 2.8s ease-in-out infinite;
+    }
+
+    .ear-right {
+      transform-origin: 112px 48px;
+      animation: earTwitchRight 2.8s ease-in-out 0.4s infinite;
+    }
+
+    .eye {
+      transform-origin: center;
+      animation: animeBlink 3.2s infinite;
+    }
+
+    .eye-left {
+      transform-origin: 60px 78px;
+    }
+
+    .eye-right {
+      transform-origin: 100px 78px;
+    }
+
+    .wand-arm {
+      transform-origin: 114px 120px;
+      animation: wandWave 1.4s ease-in-out infinite alternate;
+    }
+
+    .sparkle {
+      transform-origin: center;
+      animation: sparkleFloat 1.8s ease-in-out infinite alternate;
+    }
+
+    .sp1 { animation-delay: 0.1s; }
+    .sp2 { animation-delay: 0.5s; }
+    .sp3 { animation-delay: 0.9s; }
+    .sp4 { animation-delay: 1.3s; }
+
+    .anime-status-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #312e81;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .anime-status-sub {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #6366f1;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .anime-progress-bar {
+      width: 220px;
+      height: 8px;
+      background: #e0e7ff;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .anime-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      background-size: 200% 100%;
+      border-radius: 20px;
+      animation: shimmerProgress 1.4s linear infinite;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .footer-note a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-note a:hover {
+      text-decoration: underline;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
-    
-    @keyframes slideIn {
-      from { transform: translateX(100%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
+
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
     }
-    
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+
+    @keyframes scaleUp {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(3px); }
+      30%, 50%, 70% { transform: translateX(-5px); }
+      40%, 60% { transform: translateX(5px); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+
+    /* Anime Character Animations */
+    @keyframes chibiFloat {
+      0% { transform: translateY(0px) rotate(-1.5deg); }
+      100% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    @keyframes shadowPulse {
+      0% { transform: scaleX(1.15); opacity: 0.35; }
+      100% { transform: scaleX(0.7); opacity: 0.15; }
+    }
+
+    @keyframes earTwitchLeft {
+      0%, 85%, 100% { transform: rotate(0deg); }
+      88% { transform: rotate(-8deg); }
+      92% { transform: rotate(4deg); }
+    }
+
+    @keyframes earTwitchRight {
+      0%, 85%, 100% { transform: rotate(0deg); }
+      88% { transform: rotate(8deg); }
+      92% { transform: rotate(-4deg); }
+    }
+
+    @keyframes animeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+
+    @keyframes wandWave {
+      0% { transform: rotate(-8deg); }
+      100% { transform: rotate(18deg); }
+    }
+
+    @keyframes sparkleFloat {
+      0% { transform: scale(0.6) translateY(2px); opacity: 0.3; }
+      100% { transform: scale(1.2) translateY(-4px); opacity: 1; }
+    }
+
+    @keyframes shimmerProgress {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    @media (max-width: 540px) {
+      .sizes {
+        grid-template-columns: 1fr 1fr;
+      }
+      .inputs-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .aspect-icon {
+        padding-top: 0;
+        transform: rotate(90deg);
+      }
     }
   </style>
 </head>
 <body>
+
+  <div class="badge-bar">
+    <div class="dot"></div>
+    <span>100% Private & Offline • Python Flask Server</span>
+  </div>
+
   <div class="box">
-    <h1>Easy Image Resizer</h1>
+    <h1>Easy <span>Image Resizer</span></h1>
     <p class="sub">Upload → Pick size → Download instantly</p>
-    
-    <!-- Toast notification -->
-    <div class="toast" id="toast">Please upload an image first!</div>
-    
-    <!-- Loading overlay -->
-    <div class="loading" id="loading">
-      <div class="spinner"></div>
-      <p>Processing your image...</p>
-    </div>
-    
+
+    <!-- Flask Flashed Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="toast show" style="position: relative; bottom: auto; left: auto; transform: none; margin-bottom: 16px; background: #ef4444;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
     <form method="post" action="/upload" enctype="multipart/form-data" id="resizeForm">
-      <div class="upload" id="dropArea">
-        <div class="upload-content" id="uploadContent">
-          <p>Drop image here or <strong>click to choose</strong></p>
-          <input type="file" id="fileInput" name="file" accept="image/*">
+      <!-- Drop Area -->
+      <div class="upload-zone" id="dropArea">
+        <div class="upload-content" id="uploadPrompt">
+          <div class="upload-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <p>Drop image here or <strong>browse files</strong></p>
+          <span class="sub-text">Supports JPG, PNG, WebP, GIF, BMP</span>
         </div>
-        <div class="preview-container">
-          <img id="preview" alt="Preview">
-          <div class="cancel-btn" id="cancelBtn" style="display: none;">×</div>
+
+        <div class="preview-wrapper" id="previewWrapper">
+          <div class="preview-box">
+            <img id="previewImg" alt="Preview">
+            <div class="cancel-btn" id="cancelBtn" title="Remove image">×</div>
+          </div>
+          <div class="file-meta" id="fileMeta">Ready to resize</div>
         </div>
-        <div class="success-message" id="successMessage">✓ Uploaded successfully!</div>
+
+        <input type="file" id="fileInput" name="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
       </div>
-      <div class="error-message" id="errorMessage">Please upload an image first!</div>
-      
-      <p style="margin:20px 0 10px; font-weight:bold;">Quick sizes (click one):</p>
+
+      <!-- Presets -->
+      <div class="preset-label">Quick Presets</div>
       <div class="sizes">
-        <div class="btn-size" onclick="setWidth(1080)">Instagram → 1080</div>
-        <div class="btn-size" onclick="setWidth(800)">WhatsApp → 800</div>
-        <div class="btn-size" onclick="setWidth(1200)">Website → 1200</div>
-        <div class="btn-size" onclick="setWidth(500)">Small → 500</div>
+        <button type="button" class="btn-size" data-width="1080" onclick="applyPreset(1080, this)">
+          Instagram
+          <span>1080 px</span>
+        </button>
+        <button type="button" class="btn-size" data-width="800" onclick="applyPreset(800, this)">
+          WhatsApp
+          <span>800 px</span>
+        </button>
+        <button type="button" class="btn-size active" data-width="1200" onclick="applyPreset(1200, this)">
+          Website
+          <span>1200 px</span>
+        </button>
+        <button type="button" class="btn-size" data-width="500" onclick="applyPreset(500, this)">
+          Small
+          <span>500 px</span>
+        </button>
       </div>
-      <div class="inputs">
-        <label>Width: <input type="number" name="width" id="width" value="1200" min="100"></label>
-        <label>Height: <input type="number" name="height" id="height" placeholder="auto"></label>
+
+      <!-- Inputs -->
+      <div class="inputs-grid">
+        <div class="input-field">
+          <label for="widthInput">Width (px)</label>
+          <input type="number" id="widthInput" name="width" value="1200" min="10" max="10000" placeholder="e.g. 1200">
+        </div>
+        <div class="aspect-icon" title="Auto aspect ratio">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/>
+          </svg>
+        </div>
+        <div class="input-field">
+          <label for="heightInput">Height (px)</label>
+          <input type="number" id="heightInput" name="height" placeholder="Auto" min="10" max="10000">
+        </div>
       </div>
-      <button type="submit" id="submitBtn">Resize & Download</button>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        Resize & Download
+      </button>
     </form>
-    
-    <div class="help" onclick="document.getElementById('modal').style.display='flex'">
-      How to choose width & height?
+
+    <div>
+      <a class="help-link" onclick="openModal()">How to choose width & height?</a>
     </div>
   </div>
-  
+
+  <p class="footer-note">
+    Created by <a href="https://github.com/sameer-ansari-dev" target="_blank" rel="noopener">Sameer Ansari</a> • 
+    <a href="https://github.com/sameer-ansari-dev/file-automation-kit" target="_blank" rel="noopener">GitHub Repository</a>
+  </p>
+
   <!-- Modal -->
-  <div id="modal" class="modal" onclick="this.style.display='none'">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <span class="close" onclick="document.getElementById('modal').style.display='none'">×</span>
+  <div id="guideModal" class="modal-overlay" onclick="closeModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-close" onclick="closeModal()">×</div>
       <h2>How to Choose Width & Height</h2>
-      <img src="/static/width-height-guide.png" alt="How to choose width and height" class="modal-img">
-      <p><strong>Width</strong> = left ←→ right</p>
-      <p><strong>Height</strong> = top ↓ bottom</p>
-      <p style="font-weight:bold; color:#1a73e8;">
-        Just click one of the blue buttons above → perfect size automatically!
+      <img src="{{ url_for('static', filename='width-height-guide.png') }}" alt="Width and Height guide" class="modal-img">
+      <p><strong>Width:</strong> Left to right dimension</p>
+      <p><strong>Height:</strong> Top to bottom dimension</p>
+      <p style="color: var(--primary); font-weight: 600; margin-top: 10px;">
+        💡 Tip: Pick a Quick Preset or leave Height blank to preserve the aspect ratio!
       </p>
-      <p>Leave Height empty = keeps original shape (recommended)</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Please select an image first!</div>
+
+  <!-- CUTE ANIME LOADING OVERLAY -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="anime-mascot-container">
+      <div class="floating-chibi">
+        <svg class="chibi-svg" viewBox="0 0 160 170" width="130" height="138">
+          <defs>
+            <linearGradient id="chibiHairGradFlask" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#818cf8"/>
+              <stop offset="50%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#4f46e5"/>
+            </linearGradient>
+            <linearGradient id="wandGlowGradFlask" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <filter id="chibiGlowFlask" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Floating Magic Sparkles -->
+          <g class="magic-sparkles">
+            <path class="sparkle sp1" d="M26 42 L29 48 L35 49 L30 53 L32 59 L26 55 L20 59 L22 53 L17 49 L23 48 Z" fill="#fbbf24"/>
+            <path class="sparkle sp2" d="M136 48 L138 53 L144 54 L139 58 L140 63 L136 60 L132 63 L133 58 L128 54 L134 53 Z" fill="#f472b6"/>
+            <circle class="sparkle sp3" cx="132" cy="105" r="3.5" fill="#60a5fa"/>
+            <circle class="sparkle sp4" cx="28" cy="112" r="3" fill="#34d399"/>
+          </g>
+
+          <!-- Cute Cat / Chibi Ears -->
+          <g class="ear-left">
+            <polygon points="40,54 26,18 64,36" fill="#4f46e5"/>
+            <polygon points="42,50 32,26 58,38" fill="#f472b6"/>
+          </g>
+          <g class="ear-right">
+            <polygon points="120,54 134,18 96,36" fill="#4f46e5"/>
+            <polygon points="118,50 128,26 102,38" fill="#f472b6"/>
+          </g>
+
+          <!-- Cape / Body -->
+          <path d="M52 114 Q80 106 108 114 L118 152 Q80 162 42 152 Z" fill="#4338ca"/>
+          <!-- Cute Golden Scarf -->
+          <path d="M50 112 Q80 126 110 112 Q80 134 50 112 Z" fill="#fbbf24"/>
+          <!-- Star brooch -->
+          <polygon points="80,123 82,128 87,128 83,131 85,136 80,133 75,136 77,131 73,128 78,128" fill="#ffffff" filter="url(#chibiGlowFlask)"/>
+
+          <!-- Head -->
+          <ellipse cx="80" cy="78" rx="42" ry="38" fill="#fff1f2" stroke="#fcd34d" stroke-width="1.2"/>
+
+          <!-- Hair Back & Anime Bangs -->
+          <path d="M38 68 Q36 38 80 36 Q124 38 122 68 Q112 48 80 50 Q48 48 38 68 Z" fill="url(#chibiHairGradFlask)"/>
+          <path d="M40 64 Q56 82 64 66 Q72 86 80 64 Q88 86 96 66 Q104 82 120 64 Q118 44 80 42 Q42 44 40 64 Z" fill="url(#chibiHairGradFlask)"/>
+
+          <!-- Rosy Blushing Cheeks -->
+          <ellipse cx="55" cy="87" rx="7" ry="4" fill="#f43f5e" opacity="0.4"/>
+          <ellipse cx="105" cy="87" rx="7" ry="4" fill="#f43f5e" opacity="0.4"/>
+
+          <!-- Expressive Anime Eyes with Highlights -->
+          <g class="anime-eyes">
+            <!-- Left Eye -->
+            <g class="eye eye-left">
+              <ellipse cx="60" cy="76" rx="9" ry="11" fill="#1e1b4b"/>
+              <ellipse cx="60" cy="79" rx="7" ry="7" fill="#6366f1"/>
+              <circle cx="58" cy="73" r="3.5" fill="#ffffff"/>
+              <circle cx="63" cy="81" r="1.8" fill="#ffffff"/>
+            </g>
+            <!-- Right Eye -->
+            <g class="eye eye-right">
+              <ellipse cx="100" cy="76" rx="9" ry="11" fill="#1e1b4b"/>
+              <ellipse cx="100" cy="79" rx="7" ry="7" fill="#6366f1"/>
+              <circle cx="98" cy="73" r="3.5" fill="#ffffff"/>
+              <circle cx="103" cy="81" r="1.8" fill="#ffffff"/>
+            </g>
+          </g>
+
+          <!-- Cute Anime Smile -->
+          <path d="M75 88 Q80 93 85 88" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round"/>
+
+          <!-- Magic Wand Arm -->
+          <g class="wand-arm">
+            <ellipse cx="114" cy="118" rx="6" ry="6" fill="#fff1f2"/>
+            <line x1="114" y1="118" x2="136" y2="78" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/>
+            <g filter="url(#chibiGlowFlask)">
+              <polygon points="136,70 139,77 146,78 141,83 143,90 136,86 129,90 131,83 126,78 133,77" fill="url(#wandGlowGradFlask)"/>
+            </g>
+          </g>
+          <ellipse cx="46" cy="120" rx="6" ry="6" fill="#fff1f2"/>
+        </svg>
+      </div>
+      <div class="chibi-shadow"></div>
+    </div>
+
+    <div class="anime-status-title">Resizing in Progress!</div>
+    <div class="anime-status-sub" id="animeStatusSubFlask">Summoning chibi pixel magic... ✨</div>
+    <div class="anime-progress-bar">
+      <div class="anime-progress-fill"></div>
     </div>
   </div>
 
   <script>
-    // Make the upload box clickable
-    const drop = document.getElementById('dropArea');
+    let rawFile = null;
+    let originalWidth = 0;
+    let originalHeight = 0;
+
+    const dropArea = document.getElementById('dropArea');
     const fileInput = document.getElementById('fileInput');
-    const previewImage = document.getElementById('preview');
+    const uploadPrompt = document.getElementById('uploadPrompt');
+    const previewWrapper = document.getElementById('previewWrapper');
+    const previewImg = document.getElementById('previewImg');
     const cancelBtn = document.getElementById('cancelBtn');
-    const successMessage = document.getElementById('successMessage');
-    const uploadContent = document.getElementById('uploadContent');
-    const errorMessage = document.getElementById('errorMessage');
-    const submitBtn = document.getElementById('submitBtn');
+    const fileMeta = document.getElementById('fileMeta');
+    const widthInput = document.getElementById('widthInput');
+    const heightInput = document.getElementById('heightInput');
     const toast = document.getElementById('toast');
-    const loading = document.getElementById('loading');
+    const loadingOverlay = document.getElementById('loadingOverlay');
     const resizeForm = document.getElementById('resizeForm');
-    
-    // Track if an image is uploaded
-    let imageUploaded = false;
+    const animeStatusSubFlask = document.getElementById('animeStatusSubFlask');
 
-    drop.addEventListener('click', (e) => {
-      // Only trigger file input if clicking on the upload area itself, not the preview
-      if (e.target === drop || e.target === uploadContent || uploadContent.contains(e.target)) {
-        fileInput.click();
-      }
+    dropArea.addEventListener('click', (e) => {
+      if (e.target === cancelBtn || cancelBtn.contains(e.target)) return;
+      fileInput.click();
     });
 
-    // Drag & drop support
-    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(e =>
-      drop.addEventListener(e, ev => { ev.preventDefault(); ev.stopPropagation(); })
-    );
-    ['dragenter', 'dragover'].forEach(e => 
-      drop.addEventListener(e, () => drop.classList.add('dragover'))
-    );
-    ['dragleave', 'drop'].forEach(e => 
-      drop.addEventListener(e, () => drop.classList.remove('dragover'))
-    );
-    drop.addEventListener('drop', e => {
-      if (e.dataTransfer.files.length) fileInput.files = e.dataTransfer.files;
-      showPreview(fileInput.files[0]);
-    });
-
-    // Image preview function
-    function showPreview(file) {
-      if (file && file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          previewImage.src = e.target.result;
-          previewImage.style.display = 'block';
-          cancelBtn.style.display = 'flex';
-          successMessage.style.display = 'block';
-          uploadContent.style.display = 'none';
-          errorMessage.style.display = 'none';
-          imageUploaded = true;
-        };
-        reader.readAsDataURL(file);
-      } else {
-        hidePreview();
-      }
-    }
-
-    fileInput.addEventListener('change', function() {
-      if (fileInput.files && fileInput.files[0]) {
-        showPreview(fileInput.files[0]);
-      } else {
-        hidePreview();
-      }
-    });
-
-    // Cancel button functionality
-    cancelBtn.addEventListener('click', function(e) {
-      e.stopPropagation(); // Prevent triggering the file input
-      hidePreview();
-    });
-
-    function hidePreview() {
-      previewImage.style.display = 'none';
-      cancelBtn.style.display = 'none';
-      successMessage.style.display = 'none';
-      uploadContent.style.display = 'flex';
-      fileInput.value = '';
-      imageUploaded = false;
-    }
-
-    // Form submission validation
-    resizeForm.addEventListener('submit', function(e) {
-      if (!imageUploaded) {
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(name => {
+      dropArea.addEventListener(name, (e) => {
         e.preventDefault();
-        
-        // Show error message
-        errorMessage.style.display = 'block';
-        
-        // Show toast notification
-        toast.style.display = 'block';
-        setTimeout(() => {
-          toast.style.display = 'none';
-        }, 3000);
-        
-        // Add shake animation to the upload area
-        drop.classList.add('shake');
-        setTimeout(() => {
-          drop.classList.remove('shake');
-        }, 500);
-        
-        return false;
-      } else {
-        // Show loading indicator when form is valid and submitting
-        loading.style.display = 'flex';
+        e.stopPropagation();
+      });
+    });
+
+    ['dragenter', 'dragover'].forEach(name => {
+      dropArea.addEventListener(name, () => dropArea.classList.add('dragover'));
+    });
+
+    ['dragleave', 'drop'].forEach(name => {
+      dropArea.addEventListener(name, () => dropArea.classList.remove('dragover'));
+    });
+
+    dropArea.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        fileInput.files = e.dataTransfer.files;
+        handleFile(e.dataTransfer.files[0]);
       }
     });
 
-    // Quick size buttons
-    function setWidth(w) {
-      document.getElementById('width').value = w;
-      document.getElementById('height').value = '';
+    fileInput.addEventListener('change', (e) => {
+      if (fileInput.files && fileInput.files.length > 0) {
+        handleFile(fileInput.files[0]);
+      }
+    });
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Please upload an image file');
+        return;
+      }
+      rawFile = file;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          originalWidth = img.naturalWidth;
+          originalHeight = img.naturalHeight;
+
+          previewImg.src = e.target.result;
+          uploadPrompt.style.display = 'none';
+          previewWrapper.style.display = 'flex';
+
+          const sizeKb = (file.size / 1024).toFixed(0);
+          const sizeStr = sizeKb > 1024 ? `${(sizeKb/1024).toFixed(1)} MB` : `${sizeKb} KB`;
+          fileMeta.textContent = `${originalWidth} × ${originalHeight} px • ${sizeStr}`;
+
+          if (!heightInput.value && widthInput.value) {
+            calculateProportionalHeight();
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    cancelBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      rawFile = null;
+      originalWidth = 0;
+      originalHeight = 0;
+      previewImg.src = '';
+      previewWrapper.style.display = 'none';
+      uploadPrompt.style.display = 'flex';
+      fileInput.value = '';
+    });
+
+    function applyPreset(width, btnEl) {
+      document.querySelectorAll('.btn-size').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      widthInput.value = width;
+      if (originalWidth && originalHeight) {
+        calculateProportionalHeight();
+      } else {
+        heightInput.value = '';
+      }
+    }
+
+    function calculateProportionalHeight() {
+      const w = parseInt(widthInput.value, 10);
+      if (w && originalWidth && originalHeight) {
+        const h = Math.round((w / originalWidth) * originalHeight);
+        heightInput.placeholder = `Auto (${h})`;
+      }
+    }
+
+    widthInput.addEventListener('input', () => {
+      document.querySelectorAll('.btn-size').forEach(b => {
+        if (b.dataset.width == widthInput.value) {
+          b.classList.add('active');
+        } else {
+          b.classList.remove('active');
+        }
+      });
+      calculateProportionalHeight();
+    });
+
+    resizeForm.addEventListener('submit', (e) => {
+      if (!fileInput.files || fileInput.files.length === 0) {
+        e.preventDefault();
+        showToast('Please choose an image to resize!');
+        dropArea.classList.add('shake');
+        setTimeout(() => dropArea.classList.remove('shake'), 500);
+        return false;
+      }
+
+      loadingOverlay.style.display = 'flex';
+
+      const statusMessages = [
+        "Summoning chibi pixel magic... ✨",
+        "Resizing with Pillow Lanczos... 🪄",
+        "Applying crisp filter... 💖"
+      ];
+      let msgIndex = 0;
+      setInterval(() => {
+        msgIndex = (msgIndex + 1) % statusMessages.length;
+        if (animeStatusSubFlask) animeStatusSubFlask.textContent = statusMessages[msgIndex];
+      }, 400);
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function openModal() {
+      document.getElementById('guideModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('guideModal').style.display = 'none';
     }
   </script>
 </body>

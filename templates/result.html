@@ -3,96 +3,332 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Done! Your Image is Ready</title>
-  <link rel="icon" href="/static/favicon_io/favicon.ico" type="image/x-icon">
+  <title>Image Ready! — Easy Image Resizer</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon_io/favicon.ico') }}" type="image/x-icon">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicon_io/apple-touch-icon.png') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon_io/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon_io/favicon-16x16.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='favicon_io/site.webmanifest') }}">
   <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f0f2f5;
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --success-hover: #059669;
+      --success-light: #ecfdf5;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      --card-bg: #ffffff;
+      --card-border: rgba(226, 232, 240, 0.8);
+      --card-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.08), 0 10px 20px -5px rgba(15, 23, 42, 0.04);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 20px;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(16px, 4vw, 40px) clamp(12px, 3vw, 24px);
+      line-height: 1.5;
+      overflow-x: hidden;
     }
 
     .box {
-      max-width: 760px;
-      margin: 50px auto;
-      background: white;
-      padding: 50px;
-      border-radius: 20px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      padding: clamp(24px, 5vw, 44px);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--card-border);
       text-align: center;
+      position: relative;
+      animation: cardEntrance 0.7s var(--ease-smooth);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Celebrating Anime Mascot */
+    .celebrate-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .celebrate-chibi {
+      animation: chibiBounce 1.8s ease-in-out infinite alternate;
+      filter: drop-shadow(0 8px 16px rgba(16, 185, 129, 0.2));
+    }
+
+    .ear-left {
+      transform-origin: 48px 48px;
+      animation: earTwitchLeft 2.8s ease-in-out infinite;
+    }
+
+    .ear-right {
+      transform-origin: 112px 48px;
+      animation: earTwitchRight 2.8s ease-in-out 0.4s infinite;
+    }
+
+    .sparkle {
+      transform-origin: center;
+      animation: sparkleFloat 1.6s ease-in-out infinite alternate;
     }
 
     h1 {
-      color: #1a73e8;
-      margin: 0 0 10px 0;
-      font-size: 32px;
+      color: var(--text-main);
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
     }
 
     .sub {
-      color: #555;
-      font-size: 19px;
-      margin-bottom: 30px;
+      color: var(--text-muted);
+      font-size: clamp(14px, 3.5vw, 16px);
+      margin-bottom: 20px;
+    }
+
+    .result-img-container {
+      margin: 20px 0;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      border: 1px solid #e2e8f0;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 340px;
+      animation: zoomIn 0.4s var(--ease-smooth);
     }
 
     .result-img {
       max-width: 100%;
-      border-radius: 16px;
-      margin: 30px 0;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-      border: 1px solid #e0e0e0;
+      max-height: 340px;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.3s ease;
     }
 
-    .btn {
-      display: inline-block;
-      background: #1a73e8;
+    .result-img:hover {
+      transform: scale(1.02);
+    }
+
+    .actions-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, var(--success) 0%, var(--success-hover) 100%);
+      box-shadow: 0 6px 20px -2px rgba(16, 185, 129, 0.35);
       color: white;
-      padding: 18px 40px;
       text-decoration: none;
-      font-size: 20px;
-      font-weight: bold;
-      border-radius: 12px;
-      margin: 15px;
-      box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4);
-      transition: all 0.3s;
+      padding: 16px 28px;
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.25s var(--ease-smooth);
     }
 
-    .btn:hover {
-      background: #0d47a1;
-      transform: translateY(-3px);
-      box-shadow: 0 10px 25px rgba(26, 115, 232, 0.5);
+    .btn-download:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -3px rgba(16, 185, 129, 0.45);
     }
 
-    .btn-small {
-      background: #666;
-      font-size: 16px;
-      padding: 12px 28px;
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      text-decoration: none;
+      border: 1.5px solid #e2e8f0;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s var(--ease-smooth);
     }
 
-    .success-icon {
-      font-size: 60px;
-      color: #4caf50;
-      margin-bottom: 10px;
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      transform: translateY(-1px);
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .footer-note a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-note a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes chibiBounce {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-10px) scale(1.03); }
+    }
+
+    @keyframes earTwitchLeft {
+      0%, 85%, 100% { transform: rotate(0deg); }
+      88% { transform: rotate(-8deg); }
+      92% { transform: rotate(4deg); }
+    }
+
+    @keyframes earTwitchRight {
+      0%, 85%, 100% { transform: rotate(0deg); }
+      88% { transform: rotate(8deg); }
+      92% { transform: rotate(-4deg); }
+    }
+
+    @keyframes sparkleFloat {
+      0% { transform: scale(0.6) translateY(2px); opacity: 0.4; }
+      100% { transform: scale(1.2) translateY(-4px); opacity: 1; }
+    }
+
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
 <body>
 
   <div class="box">
-    <div class="success-icon">Checkmark</div>
-    <h1>Success! Your Image is Ready</h1>
-    <p class="sub">Perfectly resized and ready to download</p>
+    <!-- Celebrating Anime Chibi Mascot -->
+    <div class="celebrate-container">
+      <div class="celebrate-chibi">
+        <svg viewBox="0 0 160 165" width="110" height="114">
+          <defs>
+            <linearGradient id="chibiWinHair" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#047857"/>
+            </linearGradient>
+            <linearGradient id="goldGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <filter id="winGlow">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
 
-    <img src="/outputs/{{ resized }}" alt="Your resized image" class="result-img">
+          <!-- Confetti / Sparkles -->
+          <g class="sparkles">
+            <path class="sparkle" d="M25 40 L28 45 L34 46 L29 50 L31 55 L25 52 L19 55 L21 50 L16 46 L22 45 Z" fill="#fbbf24"/>
+            <path class="sparkle" d="M135 42 L137 47 L143 48 L138 52 L139 57 L135 54 L131 57 L132 52 L127 48 L133 47 Z" fill="#ec4899"/>
+            <circle class="sparkle" cx="130" cy="100" r="3.5" fill="#3b82f6"/>
+            <circle class="sparkle" cx="30" cy="104" r="3" fill="#10b981"/>
+          </g>
 
-    <div>
-      <a href="{{ download_url }}" class="btn">Download Now</a>
+          <!-- Cat Ears -->
+          <g class="ear-left">
+            <polygon points="40,54 26,18 64,36" fill="#047857"/>
+            <polygon points="42,50 32,26 58,38" fill="#f472b6"/>
+          </g>
+          <g class="ear-right">
+            <polygon points="120,54 134,18 96,36" fill="#047857"/>
+            <polygon points="118,50 128,26 102,38" fill="#f472b6"/>
+          </g>
+
+          <!-- Cape & Robe -->
+          <path d="M52 112 Q80 104 108 112 L118 150 Q80 160 42 150 Z" fill="#065f46"/>
+          <path d="M50 110 Q80 124 110 110 Q80 132 50 110 Z" fill="#fbbf24"/>
+          <polygon points="80,121 82,126 87,126 83,129 85,134 80,131 75,134 77,129 73,126 78,126" fill="#ffffff" filter="url(#winGlow)"/>
+
+          <!-- Head -->
+          <ellipse cx="80" cy="76" rx="42" ry="38" fill="#fff1f2" stroke="#fcd34d" stroke-width="1.2"/>
+
+          <!-- Anime Hair -->
+          <path d="M38 66 Q36 36 80 34 Q124 36 122 66 Q112 46 80 48 Q48 46 38 66 Z" fill="url(#chibiWinHair)"/>
+          <path d="M40 62 Q56 80 64 64 Q72 84 80 62 Q88 84 96 64 Q104 80 120 62 Q118 42 80 40 Q42 42 40 62 Z" fill="url(#chibiWinHair)"/>
+
+          <!-- Blush -->
+          <ellipse cx="55" cy="85" rx="7" ry="4" fill="#f43f5e" opacity="0.45"/>
+          <ellipse cx="105" cy="85" rx="7" ry="4" fill="#f43f5e" opacity="0.45"/>
+
+          <!-- Joyful Starry / Happy Arc Eyes ( ^ _ ^ ) -->
+          <path d="M52 76 Q61 67 70 76" fill="none" stroke="#064e3b" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M90 76 Q99 67 108 76" fill="none" stroke="#064e3b" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- Open Joyful Mouth -->
+          <path d="M74 85 Q80 94 86 85 Z" fill="#e11d48"/>
+
+          <!-- Cheering Hands in the Air! ( \ ^o^ / ) -->
+          <ellipse cx="36" cy="78" rx="7" ry="7" fill="#fff1f2"/>
+          <ellipse cx="124" cy="78" rx="7" ry="7" fill="#fff1f2"/>
+        </svg>
+      </div>
     </div>
 
-    <div>
-      <a href="/" class="btn btn-small">Resize Another Image</a>
+    <h1>Success! Your Image is Ready</h1>
+    <p class="sub">Crisply resized and optimized</p>
+
+    <div class="result-img-container">
+      <img src="/outputs/{{ resized }}" alt="Your resized image" class="result-img">
+    </div>
+
+    <div class="actions-group">
+      <a href="{{ download_url }}" class="btn-download">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Download Resized Image
+      </a>
+      <a href="/" class="btn-secondary">
+        ← Resize Another Image
+      </a>
     </div>
   </div>
+
+  <p class="footer-note">
+    Created by <a href="https://github.com/sameer-ansari-dev" target="_blank" rel="noopener">Sameer Ansari</a> • 
+    <a href="https://github.com/sameer-ansari-dev/file-automation-kit" target="_blank" rel="noopener">GitHub Repository</a>
+  </p>
 
 </body>
 </html>
